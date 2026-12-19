@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Onit</title>
+<meta name="claude:search" content="Onit est une appli de rappels pour téléphone. L’écran d’accueil liste directement les choses à faire (affaires, cadeaux, valise) et les rappelle deux fois par jour jusqu’à la fin de la semaine, avec un interrupteur par note. Une barre en bas donne accès aux tâches terminées et aux réglages (thème, police, taille du texte). Proche d’un pense-bête.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&family=Lora:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#EDF0F5;--surf:#fff;--ink:#1B2230;--mut:#5B6577;--acc:#1F6B6F;--onacc:#fff;--line:#D5DAE3;--soft:#DCEBEA;--font:"Bricolage Grotesque",system-ui,sans-serif;--fs:19px;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161E;--surf:#1A212C;--ink:#E7EBF1;--mut:#9AA5B5;--acc:#6CC3C0;--onacc:#0C1A1A;--line:#2A3342;--soft:#1E3A3B}}
+:root[data-theme="dark"]{--bg:#11161E;--surf:#1A212C;--ink:#E7EBF1;--mut:#9AA5B5;--acc:#6CC3C0;--onacc:#0C1A1A;--line:#2A3342;--soft:#1E3A3B;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.45 var(--font);-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:24px 20px 190px}
+h1{font-size:3.2em;line-height:1;font-weight:800;letter-spacing:-.04em;margin:6px 0 6px}
+h2{font-size:1.7em;line-height:1.1;font-weight:800;letter-spacing:-.03em;margin:6px 0 16px}
+h3{font-size:1.05em;margin:26px 0 10px;color:var(--mut);font-weight:600}
+.tag{color:var(--mut);margin:0 0 22px;max-width:30ch}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.banner{background:var(--soft);border-radius:18px;padding:14px 16px;margin:0 0 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600}
+.banner button{background:var(--acc);color:var(--onacc);border-radius:12px;padding:10px 14px;font-weight:600;white-space:nowrap}
+input,textarea{font:inherit;color:var(--ink);background:var(--surf);border:2px solid var(--line);border-radius:14px;padding:13px 14px;width:100%}
+.btn{background:var(--acc);color:var(--onacc);border-radius:14px;padding:13px 18px;font-weight:600;white-space:nowrap}
+.ghost{color:var(--mut);padding:12px 4px;font-weight:600}
+.note{display:flex;align-items:center;gap:12px;background:var(--surf);border:2px solid var(--line);border-radius:20px;padding:12px 12px;margin-bottom:10px}
+.note.off .t{color:var(--mut)}
+.note.done .t{text-decoration:line-through;color:var(--mut)}
+.note.off,.note.done{opacity:.75}
+.chk{flex:none;width:44px;height:44px;border-radius:22px;border:3px solid var(--acc);display:grid;place-items:center;font-size:22px;color:var(--onacc)}
+.done .chk{background:var(--acc)}
+.t{flex:1;word-break:break-word}
+.sw{flex:none;width:58px;height:34px;border-radius:17px;background:var(--line);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:13px;background:#fff;transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--acc)}
+.sw[aria-checked="true"]::after{transform:translateX(24px)}
+.x{flex:none;width:34px;height:44px;color:var(--mut);font-size:1.1em}
+.empty{color:var(--mut);padding:18px 4px}
+.fab{position:fixed;right:20px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:34px;background:var(--acc);color:var(--onacc);font-size:40px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:2px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+.tab{flex:1;max-width:190px;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;color:var(--mut);font-size:.8em;font-weight:600}
+.tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--acc);background:var(--soft)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:30%;border:2px solid var(--line);background:var(--surf);border-radius:14px;padding:12px 8px;font-weight:600}
+.seg button[aria-pressed="true"]{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center}
+label{font-weight:600;font-size:.85em;color:var(--mut)}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:0 0 28px 28px;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 22px;display:grid;gap:14px}
+.sheet h3{margin:0;font-size:1.4em;color:var(--ink);font-weight:800}
+.toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));max-width:528px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;font-weight:600;z-index:30}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs" aria-label="Navigation"></nav>
+<div id="layer"></div>
+<script>
+(function(){
+var K='onit-v1';
+var FONTS={bricolage:'"Bricolage Grotesque",system-ui,sans-serif',lisible:'"Atkinson Hyperlegible",system-ui,sans-serif',serif:'"Lora",Georgia,serif',systeme:'system-ui,-apple-system,"Segoe UI",sans-serif'};
+var SIZES={s:'16px',m:'19px',l:'23px'};
+var S=load(),tab='todo',sheetOpen=false;
+function load(){var d={notes:[],times:['10:00','18:00'],theme:'auto',font:'bricolage',size:'m'};
+try{var r=JSON.parse(localStorage.getItem(K));if(r)for(var k in r)d[k]=r[k]}catch(e){}return d}
+var warned=false;
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){if(!warned){warned=true;toast('Sauvegarde impossible dans ce navigateur : tes notes seront perdues à la fermeture.')}}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ymd(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function weekEnd(ts){var d=new Date(ts);d.setDate(d.getDate()+(7-d.getDay())%7);d.setHours(23,59,59,999);return d.getTime()}
+function active(n){return !n.done&&n.on&&Date.now()<=n.end}
+var $=function(s){return document.querySelector(s)};
+function perm(){return'Notification' in window?Notification.permission:'unsupported'}
+function apply(){var r=document.documentElement;
+if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);
+r.style.setProperty('--font',FONTS[S.font]||FONTS.bricolage);r.style.setProperty('--fs',SIZES[S.size]||SIZES.m)}
+
+var IC={todo:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',done:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+var TABS=[['todo','À faire'],['done','Terminées'],['set','Réglages']];
+function seg(key,opts){return'<div class="seg" role="group">'+opts.map(function(o){return'<button data-a="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'}
+function noteRow(n){
+var h='<div class="note'+(n.done?' done':'')+(!n.on&&!n.done?' off':'')+'"><button class="chk" data-a="done" data-id="'+n.id+'" aria-label="'+(n.done?'Remettre à faire':'Marquer comme fait')+'">'+(n.done?'✓':'')+'</button><span class="t">'+esc(n.text)+'</span>';
+if(!n.done)h+='<button class="sw" role="switch" aria-checked="'+n.on+'" aria-label="Rappel pour '+esc(n.text)+'" data-a="tog" data-id="'+n.id+'"></button>';
+return h+'<button class="x" data-a="del" data-id="'+n.id+'" aria-label="Supprimer">✕</button></div>'}
+
+function render(){
+var h='',todo=S.notes.filter(function(n){return !n.done}).sort(function(a,b){return b.created-a.created}),
+dn=S.notes.filter(function(n){return n.done});
+if(tab==='todo'){
+var live=S.notes.filter(active).length;
+h+='<h1>Onit</h1><p class="tag">Je m’en occupe. Toi, repose-toi.</p>';
+if(perm()==='default')h+='<div class="banner"><span>Reçois tes rappels sur ce téléphone.</span><button data-a="perm">Activer</button></div>';
+if(live)h+='<div class="banner"><span>'+live+(live>1?' rappels actifs':' rappel actif')+' jusqu’à dimanche</span></div>';
+if(!todo.length)h+='<p class="empty">Rien à faire pour l’instant. Appuie sur + dès que tu penses à quelque chose.</p>';
+todo.forEach(function(n){h+=noteRow(n)});
+h+='<button class="fab" data-a="add" aria-label="Ajouter une note">+</button>';
+}else if(tab==='done'){
+h+='<h2>Terminées</h2>';
+if(!dn.length)h+='<p class="empty">Rien de terminé pour l’instant.</p>';
+dn.sort(function(a,b){return b.created-a.created}).forEach(function(n){h+=noteRow(n)});
+if(dn.length)h+='<p><button class="ghost" data-a="clear">Effacer les terminées</button></p>';
+}else{
+h+='<h2>Réglages</h2><h3>Thème</h3>'+seg('theme',[['auto','Auto'],['light','Clair'],['dark','Sombre']]);
+h+='<h3>Police d’écriture</h3>'+seg('font',[['bricolage','Moderne'],['lisible','Lisible'],['serif','Classique'],['systeme','Système']]);
+h+='<h3>Taille du texte</h3>'+seg('size',[['s','Petit'],['m','Moyen'],['l','Grand']]);
+h+='<h3>Heures des rappels</h3><div class="row"><div style="flex:1"><label for="t0">Matin</label><input id="t0" type="time" value="'+S.times[0]+'" data-a="time"></div><div style="flex:1"><label for="t1">Soir</label><input id="t1" type="time" value="'+S.times[1]+'" data-a="time"></div></div>';
+h+='<h3>Notifications</h3>';
+var p=perm();
+if(p==='granted')h+='<p class="empty" style="padding:0">Activées sur ce téléphone.</p>';
+else if(p==='default')h+='<button class="btn" data-a="perm">Activer les notifications</button>';
+else h+='<p class="empty" style="padding:0">Indisponibles : les rappels s’affichent dans l’appli à l’ouverture. Pour les activer, autorise-les dans les réglages du navigateur.</p>';
+}
+$('#app').innerHTML=h;
+$('#tabs').innerHTML=TABS.map(function(t){return'<button class="tab" data-a="tab" data-v="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t[0]]+'</svg>'+t[1]+'</button>'}).join('');
+}
+
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+function sheet(){
+sheetOpen=true;
+$('#layer').innerHTML='<div class="sheetbg" data-a="bg"><form class="sheet" id="nf" role="dialog" aria-label="Nouvelle note"><h3>Qu’est-ce que je dois te rappeler ?</h3><textarea id="nt" rows="3" enterkeyhint="done" placeholder="Ex. : cadeau de Léa, chargeur, passeport"></textarea><div class="row"><span style="flex:1;color:var(--mut);font-size:.85em">Entrée ou toucher en dehors pour ajouter</span>'+(SR?'<button type="button" class="btn" id="mic" data-a="mic" aria-label="Dicter">🎤</button>':'')+'<button type="submit" class="ghost" style="color:var(--acc)">Terminé</button></div></form></div>';
+$('#nt').focus();
+}
+function close(){sheetOpen=false;$('#layer').innerHTML='';render()}
+function mic(){
+if(!SR)return;
+if(rec){try{rec.stop()}catch(e){}return}
+rec=new SR();rec.lang='fr-FR';rec.interimResults=false;
+rec.onresult=function(e){var t=$('#nt');if(t)t.value=(t.value?t.value+' ':'')+e.results[0][0].transcript};
+rec.onend=function(){rec=null;var m=$('#mic');if(m)m.textContent='🎤'};
+try{rec.start();$('#mic').textContent='⏹'}catch(e){rec=null}
+}
+function toast(msg){var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove()},6000)}
+function ping(list){
+if(!list.length)return;
+var items=list.length>3?[list.length+' choses à faire : '+list.slice(0,3).map(function(n){return n.text}).join(', ')+'…']:list.map(function(n){return n.text});
+items.forEach(function(b,i){toast(b);if(perm()==='granted'){try{new Notification('Onit',{body:b,tag:'onit-'+Date.now()+i})}catch(e){}}});
+}
+function tick(){
+var now=new Date(),today=ymd(now),due=[];
+S.notes.forEach(function(n){
+if(!active(n))return;
+S.times.forEach(function(t,i){
+var p=t.split(':'),at=new Date(now);at.setHours(+p[0],+p[1],0,0);
+var k=today+'|'+i;
+if(now>=at&&!n.sent[k]){n.sent[k]=1;if(n.created<=at.getTime())due.push(n)}
+});
+});
+if(due.length){save();ping(due)}
+if(!sheetOpen&&!document.activeElement.matches('input,textarea'))render();
+}
+function addNote(){var f=$('#nt');if(!f)return;var t=f.value.trim();if(!t){close();return}var now=Date.now();S.notes.push({id:uid(),text:t,created:now,end:weekEnd(now),on:true,done:false,sent:{}});save();close();toast('Ajouté. Je te le rappelle deux fois par jour.')}
+function find(id){return S.notes.filter(function(x){return x.id===id})[0]}
+
+document.addEventListener('click',function(e){
+var el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;
+var a=el.dataset.a,id=el.dataset.id,v=el.dataset.v;
+if(a==='bg'){if(e.target===el)addNote();return}
+if(a==='tab'){tab=v;render();window.scrollTo(0,0)}
+else if(a==='add')sheet()
+else if(a==='close')close()
+else if(a==='mic')mic()
+else if(a==='save')addNote()
+else if(a==='tog'){var n=find(id);n.on=!n.on;save();render()}
+else if(a==='done'){var m=find(id);m.done=!m.done;save();render()}
+else if(a==='del'){S.notes=S.notes.filter(function(x){return x.id!==id});save();render()}
+else if(a==='clear'){S.notes=S.notes.filter(function(x){return !x.done});save();render()}
+else if(a==='theme'||a==='font'||a==='size'){S[a]=v;save();apply();render()}
+else if(a==='perm'){
+if(!('Notification' in window)){toast('Ce navigateur ne gère pas les notifications.');return}
+Notification.requestPermission().then(render);
+}
+});
+document.addEventListener('change',function(e){
+if(e.target.dataset&&e.target.dataset.a==='time'){S.times=[$('#t0').value||'10:00',$('#t1').value||'18:00'];save();toast('Rappels réglés à '+S.times[0]+' et '+S.times[1]+'.')}
+});
+
+document.addEventListener('submit',function(e){e.preventDefault();addNote()});
+document.addEventListener('keydown',function(e){if(e.target.id==='nt'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();addNote()}});
+apply();render();tick();
+setInterval(tick,30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+})();
+</script>
+</body>
+</html>
